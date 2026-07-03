@@ -1,0 +1,122 @@
+---
+title: "WINDTURBINE"
+author: "medhaa.m"
+date: "2026-03-11"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+# Create turbine inspection dataset
+turbine_data <- data.frame(
+  turbine_id = 1:20,
+  location = sample(c("North", "South", "East", "West"), 20, replace=TRUE),
+  damage_detected = sample(c(0,1), 20, replace=TRUE),
+  dirt_detected = sample(c(0,1), 20, replace=TRUE),
+  inspection_date = Sys.Date() - sample(1:30,20)
+)
+
+print(turbine_data)
+```
+
+
+```{r}
+
+table(turbine_data$damage_detected)
+```
+
+
+```{r}
+library(ggplot2)
+```
+
+
+```{r}
+ggplot(turbine_data, aes(x=factor(damage_detected))) +
+  geom_bar(fill="red") +
+  labs(title="Detected Blade Damage",
+       x="Damage Detected",
+       y="Count")
+```
+
+
+```{r}
+aggregate(damage_detected ~ location, data=turbine_data, sum)
+```
+
+```{r}
+ggplot(turbine_data, aes(x=location, fill=factor(damage_detected))) +
+  geom_bar() +
+  labs(title="Damage by Location")
+```
+
+
+```{r}
+model <- glm(damage_detected ~ dirt_detected + location,
+             data=turbine_data,
+             family="binomial")
+
+summary(model)
+```
+
+
+```{r}
+turbine_data$priority_score <- turbine_data$damage_detected*2 +
+                               turbine_data$dirt_detected
+
+turbine_data <- turbine_data[order(-turbine_data$priority_score),]
+
+print(turbine_data)
+```
+
+```{r}
+spare_parts_needed <- sum(turbine_data$damage_detected)
+
+cat("Blade replacement units required:", spare_parts_needed)
+```
+
+
+```{r}
+
+
+
+ggplot(turbine_data, aes(x=factor(damage_detected))) +
+  geom_bar(fill="tomato") +
+  labs(title="Blade Damage Distribution",
+       x="Damage Detected (0 = No, 1 = Yes)",
+       y="Number of Turbines")
+
+```
+
+
+```{r}
+ggplot(turbine_data, aes(x=factor(dirt_detected))) +
+  geom_bar(fill="steelblue") +
+  labs(title="Dirt Accumulation on Turbine Blades",
+       x="Dirt Detected",
+       y="Number of Turbines")
+```
+```{r}
+ggplot(turbine_data, aes(x=location, fill=factor(damage_detected))) +
+  geom_bar(position="dodge") +
+  labs(title="Damage Detection by Location",
+       x="Location",
+       y="Count",
+       fill="Damage")
+```
+```{r}
+ggplot(turbine_data, aes(x=turbine_id, y=priority_score)) +
+  geom_bar(stat="identity", fill="purple") +
+  labs(title="Turbine Maintenance Priority",
+       x="Turbine ID",
+       y="Priority Score")
+```
+```{r}
+
+```
+
